@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1520">
+<title>Baby kick counter</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap">
+<style>
+:root{--bg:#1c1520;--card:#281c27;--card2:#4a2b44;--cell:#1c1520;--pink:#e29bcb;--coral:#ff8a78;--ink:#f6ecf4;--muted:#b9a4b5;--line:#3d2b3b;--ok-bg:#16301f;--ok:#7fdca5;--low-bg:#3a241f;--low:#e29bcb;--btn1:#a0428a;--btn2:#6e2664;--onpink:#2a1226}
+@media (prefers-color-scheme:light){:root{--bg:#fbf3f8;--card:#ffffff;--card2:#f6dfee;--cell:#f4e8f0;--pink:#a8408f;--coral:#e8604c;--ink:#3a2237;--muted:#7c6678;--line:#e8d5e2;--ok-bg:#d6f0df;--ok:#1d6b3f;--low-bg:#f9e0d6;--low:#9a3d2a;--btn1:#b4509c;--btn2:#8a2f7d;--onpink:#ffffff}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Quicksand","Nunito","Trebuchet MS",system-ui,sans-serif;line-height:1.45;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:480px;margin:0 auto;padding:18px 16px 40px}
+h1{color:var(--pink);font-size:1.9rem;margin:6px 0 2px}
+h2{font-size:1.1rem;margin:0 0 8px}
+.sub,.muted{color:var(--muted)}
+.sub{margin:0 0 10px}
+.tabs{display:flex;gap:8px;margin:14px 0}
+.tab{flex:1;padding:10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--pink);color:var(--onpink);border-color:var(--pink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.card{background:var(--card);border-radius:28px;padding:18px 16px;margin-bottom:16px}
+.ring{position:relative;width:min(86vw,340px);aspect-ratio:1;margin:6px auto 14px}
+.ring::before{content:"";position:absolute;inset:7%;border:3px solid var(--line);border-radius:50%}
+.dot{position:absolute;width:10%;aspect-ratio:1;border:3px solid var(--pink);border-radius:50%;transform:translate(-50%,-50%)}
+.dot.on{background:var(--coral);border-color:var(--coral)}
+#tap{position:absolute;inset:17%;border-radius:50%;border:0;color:#fff;cursor:pointer;background:radial-gradient(circle at 30% 25%,var(--btn1),var(--btn2));font-family:inherit;transition:transform .08s;box-shadow:0 0 40px color-mix(in srgb,var(--btn1) 40%,transparent)}
+#tap:active{transform:scale(.95)}
+#n{display:block;font-size:4.4rem;font-weight:700;line-height:1}
+#tap small{font-size:1rem}
+.stats{display:flex;justify-content:space-between;text-align:center;gap:6px}
+.stats div{flex:1}
+.stats b{display:block;font-size:1.5rem}
+.stats span{color:var(--muted);font-size:.85rem}
+.msg{background:var(--card2);border-radius:20px;padding:14px 16px;margin:16px 0}
+.row{display:flex;gap:12px}
+.btn{flex:1;padding:14px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--ink);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+.btn.main{background:var(--pink);color:var(--onpink);border-color:var(--pink)}
+.btn:disabled{opacity:.45;cursor:default}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.head h2{font-size:2rem;color:var(--pink);margin:0}
+.head label{font-size:.85rem;color:var(--muted);display:block;text-align:right}
+input[type=date]{margin-top:4px;background:var(--cell);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:9px 10px;font:700 1rem inherit;font-family:inherit;color-scheme:light dark}
+.bar{height:14px;border-radius:99px;background:var(--card2);margin:14px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--coral));border-radius:99px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+.cal .w{text-align:center;color:var(--muted);font-weight:700}
+.day{aspect-ratio:1/.9;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--cell);font-weight:700;font-size:.95rem;text-align:center}
+.day.skip{background:none;border:1.5px dashed var(--line);color:var(--muted)}
+.day.ok{background:var(--ok-bg);color:var(--ok)}
+.day.low{background:var(--low-bg);color:var(--low)}
+.day.today{outline:2px solid var(--pink)}
+.day.due{background:var(--pink);color:var(--onpink)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:.9rem}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:5px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.sum b{display:block;font-size:1.6rem;color:var(--pink)}
+.sum span{font-size:.8rem;color:var(--muted)}
+.dayh{display:flex;justify-content:space-between;margin:18px 0 6px;font-weight:700}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.item small{display:block;color:var(--muted)}
+.del{background:none;border:1px solid var(--line);color:var(--muted);border-radius:12px;padding:6px 10px;font:600 .85rem inherit;font-family:inherit;cursor:pointer}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){#tap{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Baby kick counter</h1>
+  <p class="sub">Carta gerak anak · tap each time you feel baby move</p>
+  <p class="muted" style="text-align:center;margin:0">Saved on this phone · works offline</p>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-count" data-go="">Counter</button>
+    <button class="tab" role="tab" id="t-hist" data-go="history">History</button>
+  </div>
+
+  <section id="v-count">
+    <div class="card">
+      <div class="ring" id="ring">
+        <button id="tap"><span id="n">0</span><small>Tap when baby moves</small></button>
+      </div>
+      <div class="stats">
+        <div><b id="s-start">—</b><span>Started · Mula</span></div>
+        <div><b id="s-el">—</b><span>Elapsed · Masa</span></div>
+        <div><b id="s-last">—</b><span>Last move · Terakhir</span></div>
+      </div>
+      <div class="msg" id="msg"></div>
+      <div class="row">
+        <button class="btn" id="undo">Undo last tap</button>
+        <button class="btn main" id="fin">Finish session</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <div><h2 id="wk">Week —</h2><div class="muted" id="togo"></div></div>
+        <label>Due date · Tarikh jangka<br><input type="date" id="due"></label>
+      </div>
+      <div class="bar"><i id="prog" style="width:0"></i></div>
+      <b id="today"></b>
+      <div class="cal" id="cal"></div>
+      <div class="legend">
+        <span><i style="background:var(--ok-bg)"></i>10 reached</span>
+        <span><i style="background:var(--low-bg)"></i>Under 10</span>
+        <span><i style="border:1.5px dashed var(--line)"></i>Not counted</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-hist" class="hide">
+    <div class="card"><div class="sum" id="sum"></div></div>
+    <div class="card">
+      <h2>Past sessions</h2>
+      <div id="list"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="csv">Export CSV</button>
+        <button class="btn" id="clear">Clear all</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="muted" style="font-size:.85rem">This app is a counting aid, not medical advice. If baby moves less than usual, contact your doctor, midwife or hospital right away.</p>
+</main>
+
+<script>
+(function(){
+var KEY="kickcounter-v1",TARGET=10,WIN=12*3600000,DAY=86400000;
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var $=function(s){return document.querySelector(s)};
+function p(n){return n<10?"0"+n:""+n}
+function dk(d){return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
+function pd(k){var a=k.split("-");return new Date(+a[0],a[1]-1,+a[2])}
+function midnight(d){var x=new Date(d);x.setHours(0,0,0,0);return x}
+function tm(t){return new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}
+function dur(ms){var m=Math.max(0,Math.floor(ms/60000)),h=Math.floor(m/60);return h?h+"h "+m%60+"m":m+"m"}
+
+var S={due:dk(new Date(Date.now()+90*DAY)),first:dk(new Date()),active:null,sessions:[]};
+try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw){for(var k in raw)S[k]=raw[k]}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+save();
+
+/* ring dots */
+var ring=$("#ring"),dots=[];
+for(var i=0;i<TARGET;i++){
+  var a=(-90+i*360/TARGET)*Math.PI/180,d=document.createElement("span");
+  d.className="dot";d.style.left=(50+43*Math.cos(a))+"%";d.style.top=(50+43*Math.sin(a))+"%";
+  ring.appendChild(d);dots.push(d);
+}
+
+function totals(){
+  var t={};
+  S.sessions.forEach(function(s){var k=dk(new Date(s.start));t[k]=(t[k]||0)+s.kicks.length});
+  if(S.active){var k=dk(new Date(S.active.start));t[k]=(t[k]||0)+S.active.kicks.length}
+  return t;
+}
+
+function finish(){
+  var a=S.active;if(!a)return;
+  S.sessions.push({id:a.start,start:a.start,end:Math.min(Date.now(),a.start+WIN),kicks:a.kicks});
+  S.active=null;save();renderAll();
+}
+
+function update(){
+  var a=S.active,now=Date.now();
+  if(a&&now-a.start>=WIN){finish();return}
+  var n=a?a.kicks.length:0;
+  $("#n").textContent=n;
+  dots.forEach(function(d,i){d.className="dot"+(i<n?" on":"")});
+  $("#s-start").textContent=a?tm(a.start):"—";
+  $("#s-el").textContent=a?dur(now-a.start):"—";
+  $("#s-last").textContent=a?tm(a.kicks[n-1]):"—";
+  var msg;
+  if(!a)msg="Tap the big button each time baby moves. Count 10 movements within 12 hours.";
+  else if(n>=TARGET)msg="10 movements reached in "+dur(a.kicks[TARGET-1]-a.start)+". You can finish the session.";
+  else msg=(TARGET-n)+" more to go · "+dur(WIN-(now-a.start))+" left in the 12-hour window. If baby feels quieter than usual, don't wait: go to hospital.";
+  $("#msg").textContent=msg;
+  $("#undo").disabled=!a;$("#fin").disabled=!a;
+}
+
+function plan(){
+  var today=midnight(new Date()),due=pd(S.due);
+  var days=Math.floor((today-(due-280*DAY))/DAY);
+  var left=Math.round((due-today)/DAY);
+  $("#wk").textContent=days<0?"Week 0":"Week "+Math.floor(days/7)+"+"+days%7;
+  $("#togo").textContent=(left>=0?left+" days to go":Math.abs(left)+" days past")+" · "+due.getDate()+" "+MON[due.getMonth()]+" "+due.getFullYear();
+  $("#prog").style.width=Math.max(0,Math.min(100,days/280*100))+"%";
+  $("#due").value=S.due;
+  var t=totals();
+  $("#today").textContent="Today: "+(t[dk(today)]||0)+" of "+TARGET+" so far";
+}
+
+function cal(){
+  var tk=dk(new Date()),s=pd(S.first),e=pd(S.due),t=totals();
+  if(e<s)e=new Date(s.getTime()+28*DAY);
+  var h="MTWTFSS".split("").map(function(c){return '<div class="w">'+c+"</div>"}).join("");
+  for(var i=0;i<(s.getDay()+6)%7;i++)h+="<i></i>";
+  for(var d=new Date(s);d<=e;d.setDate(d.getDate()+1)){
+    var k=dk(d),n=t[k]||0,c="day";
+    if(k===S.due)c+=" due";else if(n>=TARGET)c+=" ok";else if(n>0)c+=" low";else if(k<tk)c+=" skip";
+    if(k===tk)c+=" today";
+    h+='<div class="'+c+'">'+((d.getDate()===1||k===S.first)?d.getDate()+" "+MON[d.getMonth()]:d.getDate())+"</div>";
+  }
+  $("#cal").innerHTML=h;
+}
+
+function hist(){
+  var list=S.sessions.slice().sort(function(a,b){return b.start-a.start});
+  var days={},reached=0,times=[];
+  list.forEach(function(s){
+    var k=dk(new Date(s.start));days[k]=(days[k]||0)+s.kicks.length;
+    if(s.kicks.length>=TARGET){reached++;times.push(s.kicks[TARGET-1]-s.start)}
+  });
+  var avg=times.length?dur(times.reduce(function(a,b){return a+b},0)/times.length):"—";
+  $("#sum").innerHTML='<div><b>'+list.length+'</b><span>Sessions</span></div><div><b>'+reached+'</b><span>Reached 10</span></div><div><b>'+avg+'</b><span>Avg time to 10</span></div>';
+  if(!list.length){$("#list").innerHTML='<p class="muted">No sessions yet. Finish a session on the Counter page and it will show up here.</p>';return}
+  var h="",last="";
+  list.forEach(function(s){
+    var k=dk(new Date(s.start));
+    if(k!==last){last=k;h+='<div class="dayh"><span>'+new Date(s.start).toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})+'</span><span class="muted">'+days[k]+' kicks</span></div>'}
+    var n=s.kicks.length;
+    h+='<div class="item"><div><b>'+n+' kicks</b> · '+tm(s.start)+' to '+tm(s.end)+'<small>'+(n>=TARGET?"10 reached in "+dur(s.kicks[TARGET-1]-s.start):"Under 10 in "+dur(s.end-s.start))+'</small></div><button class="del" data-id="'+s.id+'">Delete</button></div>';
+  });
+  $("#list").innerHTML=h;
+}
+
+function renderAll(){update();plan();cal();hist()}
+
+/* events */
+$("#tap").onclick=function(){
+  var now=Date.now();
+  if(!S.active)S.active={start:now,kicks:[]};
+  S.active.kicks.push(now);
+  if(navigator.vibrate){try{navigator.vibrate(S.active.kicks.length===TARGET?[60,40,60]:20)}catch(e){}}
+  save();update();plan();cal();
+};
+$("#undo").onclick=function(){
+  if(!S.active)return;
+  S.active.kicks.pop();if(!S.active.kicks.length)S.active=null;
+  save();renderAll();
+};
+$("#fin").onclick=function(){
+  if(!S.active)return;
+  if(S.active.kicks.length<TARGET&&!confirm("Only "+S.active.kicks.length+" of "+TARGET+" movements so far. Finish the session anyway?"))return;
+  finish();
+};
+$("#due").onchange=function(){if(this.value){S.due=this.value;save();plan();cal()}};
+$("#list").onclick=function(e){
+  var id=e.target.getAttribute&&e.target.getAttribute("data-id");
+  if(!id||!confirm("Delete this session?"))return;
+  S.sessions=S.sessions.filter(function(s){return String(s.id)!==id});
+  save();renderAll();
+};
+$("#clear").onclick=function(){
+  if(S.sessions.length&&confirm("Delete all saved sessions? This cannot be undone.")){S.sessions=[];save();renderAll()}
+};
+$("#csv").onclick=function(){
+  var r=["date,start,end,kicks,minutes_to_10"];
+  S.sessions.slice().sort(function(a,b){return a.start-b.start}).forEach(function(s){
+    r.push([dk(new Date(s.start)),tm(s.start),tm(s.end),s.kicks.length,s.kicks.length>=TARGET?Math.round((s.kicks[TARGET-1]-s.start)/60000):""].join(","));
+  });
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([r.join("\n")],{type:"text/csv"}));
+  a.download="kick-history.csv";a.click();
+};
+function route(){
+  var hist=location.hash==="#history";
+  $("#v-count").classList.toggle("hide",hist);
+  $("#v-hist").classList.toggle("hide",!hist);
+  $("#t-count").setAttribute("aria-selected",String(!hist));
+  $("#t-hist").setAttribute("aria-selected",String(hist));
+  if(hist)hist_();
+}
+function hist_(){hist()}
+document.querySelectorAll(".tab").forEach(function(b){
+  b.onclick=function(){location.hash=b.getAttribute("data-go")};
+});
+window.addEventListener("hashchange",route);
+setInterval(update,1000);
+renderAll();route();
+})();
+</script>
+</body>
+</html>
